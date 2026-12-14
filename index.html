@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Traffic Signal Control | Fuzzy Logic</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">TS</span><span>Traffic<span class="muted">Logic</span></span></div>
+    <span class="tag">SOFT COMPUTING PROJECT</span>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">INTELLIGENT INTERSECTION MANAGEMENT</p>
+        <h1>Traffic Signal Control<br><span>Using Fuzzy Logic</span></h1>
+        <p class="intro">Enter the number of waiting and incoming cars. The system evaluates traffic conditions using fuzzy sets and the project's rule base to recommend a green-signal duration.</p>
+      </div>
+      <div class="traffic-light" aria-label="Traffic signal illustration">
+        <span class="lamp red"></span><span class="lamp amber"></span><span class="lamp green"></span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="section-heading">
+        <div><p class="eyebrow">TRAFFIC INPUT</p><h2>Intersection conditions</h2></div>
+        <span class="live"><i></i> READY</span>
+      </div>
+      <form method="post">
+        <label>Cars waiting <span>Vehicles currently in the queue</span>
+          <input type="number" min="0" max="200" name="waiting_cars" value="{{ result.waiting if result else 10 }}" required>
+        </label>
+        <label>Incoming cars <span>Vehicles approaching the intersection</span>
+          <input type="number" min="0" max="200" name="incoming_cars" value="{{ result.incoming if result else 33 }}" required>
+        </label>
+        <button type="submit">Calculate signal timing <b>→</b></button>
+      </form>
+      {% if error %}<div class="error">{{ error }}</div>{% endif %}
+    </section>
+
+    {% if result %}
+    <section class="results">
+      <div class="result-main">
+        <p class="eyebrow">CALCULATED GREEN DURATION</p>
+        <div class="seconds">{{ result.seconds }}<small>sec</small></div>
+        <h2>{{ result.selected_duration|capitalize }} duration category</h2>
+        <p>Based on the entered traffic conditions and the fuzzy rule evaluation.</p>
+      </div>
+      <div class="result-side">
+        <h3>Traffic classification</h3>
+        <div class="membership-group">
+          <strong>Waiting traffic</strong>
+          {% for label, degree in result.waiting_memberships.items() %}
+          <div class="membership"><span>{{ label|capitalize }}</span><div><i style="width: {{ degree * 100 }}%"></i></div><b>{{ "%.2f"|format(degree) }}</b></div>
+          {% endfor %}
+        </div>
+        <div class="membership-group">
+          <strong>Incoming traffic</strong>
+          {% for label, degree in result.incoming_memberships.items() %}
+          <div class="membership"><span>{{ label|capitalize }}</span><div><i style="width: {{ degree * 100 }}%"></i></div><b>{{ "%.2f"|format(degree) }}</b></div>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <section class="panel rules">
+      <div class="section-heading"><div><p class="eyebrow">INFERENCE ENGINE</p><h2>Fuzzy rule evaluation</h2></div></div>
+      <div class="strengths">
+        {% for label, degree in result.output_strength.items() %}
+        <div class="strength-card"><span>{{ label|capitalize }}</span><b>{{ "%.2f"|format(degree) }}</b><div><i style="width: {{ degree * 100 }}%"></i></div></div>
+        {% endfor %}
+      </div>
+      <p class="note">The rule table uses the 25 waiting-traffic / incoming-traffic combinations from the supplied Python project. Rule firing strength is calculated using the minimum membership value; output categories are combined using maximum strength.</p>
+      <details><summary>Show fired rules ({{ result.fired_rules|length }})</summary>
+        <div class="table-wrap"><table><thead><tr><th>Waiting</th><th>Incoming</th><th>Output</th><th>Strength</th></tr></thead><tbody>
+        {% for rule in result.fired_rules %}<tr><td>{{ rule.waiting }}</td><td>{{ rule.incoming }}</td><td>{{ rule.output }}</td><td>{{ "%.3f"|format(rule.strength) }}</td></tr>{% endfor %}
+        </tbody></table></div>
+      </details>
+    </section>
+    {% endif %}
+
+    <footer>
+      <span>Traffic Signal Control Using Fuzzy Logic</span>
+      <span>Python · Flask · Fuzzy Inference</span>
+    </footer>
+  </main>
+</body>
+</html>
